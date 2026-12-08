@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Rekomendasi — SPK Photo Studio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="hero hero-compact">
+        <div class="container">
+            <span class="badge">Hasil Perhitungan Fuzzy Tsukamoto</span>
+            <h1>Rekomendasi Photo Studio</h1>
+            <p class="subtitle">
+                Nilai akhir tertinggi menunjukkan alternatif photo studio yang paling direkomendasikan
+                berdasarkan seluruh kriteria dan 16 aturan Fuzzy Tsukamoto.
+            </p>
+        </div>
+    </header>
+
+    <main class="container">
+        {% if results %}
+        {% set best = results[0] %}
+        <section class="winner-banner">
+            <div class="winner-content">
+                <span class="winner-label">Rekomendasi Utama • {{ best.status }}</span>
+                <h2>{{ best.nama }}</h2>
+                <p>
+                    Memperoleh skor akhir tertinggi sebesar
+                    <strong>{{ best.final_score | num(4) }}</strong> (skala 0–100),
+                    sehingga menjadi pilihan paling optimal di antara {{ results | length }} alternatif.
+                </p>
+            </div>
+            <div class="winner-score-box">
+                <span class="score-caption">Nilai Akhir</span>
+                <span class="score-value">{{ best.final_score | num(2) }}</span>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <div>
+                    <h2>Tabel Ranking Alternatif Studio</h2>
+                    <p class="muted">Diurutkan dari nilai rekomendasi tertinggi hingga terendah.</p>
+                </div>
+                <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                    ← Hitung Ulang
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="ranking-table">
+                    <thead>
+                        <tr>
+                            <th>Status Ranking</th>
+                            <th>Nama Studio</th>
+                            <th>Harga (Rp)</th>
+                            <th>Jarak (km)</th>
+                            <th>Kualitas Foto</th>
+                            <th>Waktu Foto (menit)</th>
+                            <th>Nilai Akhir</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in results %}
+                        <tr class="{% if item.rank == 1 %}top-rank-row{% endif %}">
+                            <td>
+                                <span class="rank-pill {% if item.rank == 1 %}rank-first{% endif %}">
+                                    {{ item.status }}
+                                </span>
+                            </td>
+                            <td><strong>{{ item.nama }}</strong></td>
+                            <td>Rp {{ item.harga | rupiah }}</td>
+                            <td>{{ item.jarak | num(2) }} km</td>
+                            <td>{{ item.kualitas | num(2) }}</td>
+                            <td>{{ item.waktu | num(2) }} menit</td>
+                            <td class="score-cell">{{ item.final_score | num(4) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <div>
+                    <h2>Detail Proses Perhitungan Fuzzy Tsukamoto</h2>
+                    <p class="muted">
+                        Klik setiap studio untuk memeriksa fuzzifikasi, evaluasi 16 aturan (α-predikat &amp; z),
+                        dan defuzzifikasi rata-rata terbobot.
+                    </p>
+                </div>
+            </div>
+
+            <div class="details-stack">
+                {% for item in results %}
+                <details class="calc-details" {% if item.rank == 1 %}open{% endif %}>
+                    <summary class="calc-summary">
+                        <span>
+                            <strong>{{ item.status }}: {{ item.nama }}</strong>
+                            <span class="muted"> — Nilai Akhir: {{ item.final_score | num(4) }}</span>
+                        </span>
+                        <span class="summary-toggle">Lihat Detail</span>
+                    </summary>
+
+                    <div class="calc-body">
+                        <div class="detail-block">
+                            <h3>1. Nilai Input Awal</h3>
+                            <div class="input-chips">
+                                <span class="chip">Harga: Rp {{ item.harga | rupiah }}</span>
+                                <span class="chip">Jarak: {{ item.jarak | num(2) }} km</span>
+                                <span class="chip">Kualitas: {{ item.kualitas | num(2) }}</span>
+                                <span class="chip">Waktu: {{ item.waktu | num(2) }} menit</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-block">
+                            <h3>2. Fuzzifikasi (Derajat Keanggotaan)</h3>
+                            <div class="membership-grid">
+                                <div class="membership-card">
+                                    <strong>Harga</strong>
+                                    <p>μ Murah = {{ item.memberships.harga.Murah | num(4) }}</p>
+                                    <p>μ Mahal = {{ item.memberships.harga.Mahal | num(4) }}</p>
+                                </div>
+                                <div class="membership-card">
+                                    <strong>Jarak</strong>
+                                    <p>μ Dekat = {{ item.memberships.jarak.Dekat | num(4) }}</p>
+                                    <p>μ Jauh = {{ item.memberships.jarak.Jauh | num(4) }}</p>
+                                </div>
+                                <div class="membership-card">
+                                    <strong>Kualitas Foto</strong>
+                                    <p>μ Rendah = {{ item.memberships.kualitas.Rendah | num(4) }}</p>
+                                    <p>μ Tinggi = {{ item.memberships.kualitas.Tinggi | num(4) }}</p>
+                                </div>
+                                <div class="membership-card">
+                                    <strong>Waktu Foto</strong>
+                                    <p>μ Singkat = {{ item.memberships.waktu.Singkat | num(4) }}</p>
+                                    <p>μ Lama = {{ item.memberships.waktu.Lama | num(4) }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="detail-block">
+                            <h3>3. Evaluasi 16 Aturan (Inferensi MIN &amp; Nilai z)</h3>
+                            <div class="table-responsive">
+                                <table class="rules-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Aturan</th>
+                                            <th>Harga</th>
+                                            <th>Jarak</th>
+                                            <th>Waktu</th>
+                                            <th>Kualitas</th>
+                                            <th>Output</th>
+                                            <th>α-predikat (MIN)</th>
+                                            <th>Nilai z</th>
+                                            <th>α × z</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for r in item.rules %}
+                                        <tr class="{% if r.is_active %}active-rule-row{% endif %}">
+                                            <td><strong>{{ r.code }}</strong></td>
+                                            <td>{{ r.harga }} ({{ r.mu_harga | num(4) }})</td>
+                                            <td>{{ r.jarak }} ({{ r.mu_jarak | num(4) }})</td>
+                                            <td>{{ r.waktu }} ({{ r.mu_waktu | num(4) }})</td>
+                                            <td>{{ r.kualitas }} ({{ r.mu_kualitas | num(4) }})</td>
+                                            <td>{{ r.output }}</td>
+                                            <td>{{ r.alpha | num(4) }}</td>
+                                            <td>
+                                                {% if r.is_active %}
+                                                    {{ r.z | num(4) }}
+                                                {% else %}
+                                                    -
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if r.is_active %}
+                                                    {{ r.alpha_z | num(4) }}
+                                                {% else %}
+                                                    0
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="detail-block">
+                            <h3>4. Defuzzifikasi (Rata-rata Terbobot)</h3>
+                            <div class="defuzz-box">
+                                <p>Σ(α × z) = <strong>{{ item.total_alpha_z | num(4) }}</strong></p>
+                                <p>Σα = <strong>{{ item.total_alpha | num(4) }}</strong></p>
+                                <p class="final-formula">
+                                    Z akhir = Σ(α × z) / Σα = {{ item.total_alpha_z | num(4) }} / {{ item.total_alpha | num(4) }}
+                                    = <strong>{{ item.final_score | num(4) }}</strong>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>SPK Photo Studio • Metode Fuzzy Tsukamoto (Tanpa Database)</p>
+        </div>
+    </footer>
+</body>
+</html>
