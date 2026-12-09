@@ -61,7 +61,7 @@
             <div class="card-header">
                 <div>
                     <h2>Daftar Alternatif Photo Studio</h2>
-                    <p class="muted">Masukkan data alternatif studio untuk dibandingkan (minimal 2 alternatif).</p>
+                    <p class="muted">Masukkan nilai kriteria untuk 4 alternatif studio yang sudah ditetapkan.</p>
                 </div>
             </div>
 
@@ -72,22 +72,10 @@
                     {% for row in rows %}
                     <div class="studio-row" data-index="{{ loop.index }}">
                         <div class="studio-row-header">
-                            <span class="row-title">Alternatif #{{ loop.index }}</span>
-                            <!-- <button type="button" class="btn-remove" title="Hapus alternatif">
-                                Hapus
-                            </button> -->
+                            <span class="row-title">Alternatif #{{ loop.index }} — {{ row.nama }}</span>
                         </div>
+                        <input type="hidden" name="nama[]" value="{{ row.nama }}">
                         <div class="form-grid">
-                            <div class="form-group form-group-wide">
-                                <label>Nama Studio</label>
-                                <input
-                                    type="text"
-                                    name="nama[]"
-                                    value="{{ row.nama }}"
-                                    placeholder="Contoh: Studio A"
-                                    required
-                                >
-                            </div>
                             <div class="form-group">
                                 <label>Harga (Rp)</label>
                                 <input

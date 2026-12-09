@@ -101,40 +101,41 @@ class TestFuzzyTsukamoto(unittest.TestCase):
         self.assertEqual(resp_home.status_code, 200)
         body_home = resp_home.get_data(as_text=True)
         self.assertIn("SPK Photo Studio", body_home)
-        self.assertIn("Alternatif #4", body_home)
+        self.assertIn("Alternatif #1 — Vasco", body_home)
+        self.assertIn("Alternatif #2 — Calista", body_home)
+        self.assertIn("Alternatif #3 — Kuy", body_home)
+        self.assertIn("Alternatif #4 — Kaliki", body_home)
+        self.assertNotIn('type="text"', body_home)
         self.assertNotIn("Tambah Alternatif", body_home)
 
-        # Input tidak valid: kualitas 6 (> 5), harga negatif, hanya 1 alternatif
+        # Input tidak valid: kualitas 6 (> 5), harga negatif
         resp_invalid = client.post(
             "/hitung",
             data={
-                "nama[]": ["Studio X"],
-                "harga[]": ["-1000"],
-                "jarak[]": ["2"],
-                "kualitas[]": ["6"],
-                "waktu[]": ["20"],
+                "harga[]": ["-1000", "50000", "45000", "32000"],
+                "jarak[]": ["2", "1", "2", "5"],
+                "kualitas[]": ["6", "5", "3", "1"],
+                "waktu[]": ["20", "16", "30", "24"],
             },
         )
         self.assertEqual(resp_invalid.status_code, 400)
         body_invalid = resp_invalid.get_data(as_text=True)
-        self.assertIn("minimal 2 alternatif", body_invalid)
         self.assertIn("Harga tidak boleh negatif", body_invalid)
         self.assertIn("rentang 1 sampai 5", body_invalid)
 
-        # Input valid 4 studio uji
+        # Input valid sesuai urutan tetap: 1. Vasco, 2. Calista, 3. Kuy, 4. Kaliki
         resp_valid = client.post(
             "/hitung",
             data={
-                "nama[]": ["Kaliki Studio", "Vasco Studio", "Calista Studio", "Kuy Studio"],
-                "harga[]": ["32000", "36000", "50000", "45000"],
-                "jarak[]": ["5", "3", "1", "2"],
-                "kualitas[]": ["1", "5", "5", "3"],
-                "waktu[]": ["24", "12", "16", "30"],
+                "harga[]": ["36000", "50000", "45000", "32000"],
+                "jarak[]": ["3", "1", "2", "5"],
+                "kualitas[]": ["5", "5", "3", "1"],
+                "waktu[]": ["12", "16", "30", "24"],
             },
         )
         self.assertEqual(resp_valid.status_code, 200)
         body_valid = resp_valid.get_data(as_text=True)
-        self.assertIn("Vasco Studio", body_valid)
+        self.assertIn("Vasco", body_valid)
         self.assertIn("56.6667", body_valid)
         self.assertIn("Peringkat 1", body_valid)
 

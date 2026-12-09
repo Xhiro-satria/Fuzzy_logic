@@ -7,6 +7,8 @@ from fuzzy import rank_studios
 
 app = Flask(__name__)
 
+FIXED_STUDIOS: List[str] = ["Vasco", "Calista", "Kuy", "Kaliki"]
+
 
 @app.template_filter("rupiah")
 def format_rupiah(value: float) -> str:
@@ -29,26 +31,17 @@ def format_number(value: float, decimals: int = 4) -> str:
 def parse_and_validate_studios(
     form_data: Any,
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, str]], List[str]]:
-    """Mengambil dan memvalidasi input alternatif studio dari form."""
-    names = form_data.getlist("nama[]")
+    """Mengambil dan memvalidasi input kriteria untuk 4 alternatif studio tetap."""
     prices = form_data.getlist("harga[]")
     distances = form_data.getlist("jarak[]")
     qualities = form_data.getlist("kualitas[]")
     durations = form_data.getlist("waktu[]")
 
-    row_count = max(
-        len(names), len(prices), len(distances), len(qualities), len(durations), 0
-    )
-
     raw_rows: List[Dict[str, str]] = []
     valid_studios: List[Dict[str, Any]] = []
     errors: List[str] = []
 
-    if row_count < 2:
-        errors.append("Masukkan minimal 2 alternatif photo studio untuk dibandingkan.")
-
-    for i in range(row_count):
-        nama = (names[i] if i < len(names) else "").strip()
+    for i, nama in enumerate(FIXED_STUDIOS):
         harga_str = (prices[i] if i < len(prices) else "").strip()
         jarak_str = (distances[i] if i < len(distances) else "").strip()
         kualitas_str = (qualities[i] if i < len(qualities) else "").strip()
@@ -64,9 +57,7 @@ def parse_and_validate_studios(
             }
         )
 
-        row_label = f"Alternatif #{i + 1}"
-        if not nama:
-            errors.append(f"{row_label}: Nama studio tidak boleh kosong.")
+        row_label = f"Alternatif #{i + 1} ({nama})"
 
         try:
             harga = float(harga_str)
@@ -117,10 +108,10 @@ def parse_and_validate_studios(
 
 @app.route("/", methods=["GET"])
 def index():
-    """Menampilkan halaman utama berisi form input 4 alternatif studio."""
+    """Menampilkan halaman utama berisi form input 4 alternatif studio tetap."""
     empty_rows = [
-        {"nama": "", "harga": "", "jarak": "", "kualitas": "", "waktu": ""}
-        for _ in range(4)
+        {"nama": nama, "harga": "", "jarak": "", "kualitas": "", "waktu": ""}
+        for nama in FIXED_STUDIOS
     ]
     return render_template("index.html", rows=empty_rows, errors=[])
 
@@ -131,11 +122,6 @@ def hitung():
     studios, raw_rows, errors = parse_and_validate_studios(request.form)
 
     if errors:
-        if len(raw_rows) < 2:
-            while len(raw_rows) < 2:
-                raw_rows.append(
-                    {"nama": "", "harga": "", "jarak": "", "kualitas": "", "waktu": ""}
-                )
         return render_template("index.html", rows=raw_rows, errors=errors), 400
 
     try:

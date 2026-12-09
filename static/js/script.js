@@ -7,57 +7,17 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
-    function updateRowLabels() {
-        const rows = studioList.querySelectorAll(".studio-row");
-        rows.forEach((row, idx) => {
-            row.dataset.index = String(idx + 1);
-            const title = row.querySelector(".row-title");
-            if (title) {
-                title.textContent = `Alternatif #${idx + 1}`;
-            }
-            const removeBtn = row.querySelector(".btn-remove");
-            if (removeBtn) {
-                removeBtn.disabled = rows.length <= 2;
-                removeBtn.style.opacity = rows.length <= 2 ? "0.45" : "1";
-                removeBtn.style.cursor = rows.length <= 2 ? "not-allowed" : "pointer";
-            }
-        });
-    }
-
-    studioList.addEventListener("click", (event) => {
-        const target = event.target;
-        if (target.classList.contains("btn-remove")) {
-            const rows = studioList.querySelectorAll(".studio-row");
-            if (rows.length <= 2) {
-                return;
-            }
-            const row = target.closest(".studio-row");
-            if (row) {
-                row.remove();
-                updateRowLabels();
-            }
-        }
-    });
-
     form.addEventListener("submit", (event) => {
         const rows = studioList.querySelectorAll(".studio-row");
         const errors = [];
 
-        if (rows.length < 2) {
-            errors.push("Minimal harus ada 2 alternatif photo studio.");
-        }
-
         rows.forEach((row, index) => {
-            const label = `Alternatif #${index + 1}`;
-            const nama = row.querySelector('input[name="nama[]"]').value.trim();
+            const titleEl = row.querySelector(".row-title");
+            const label = titleEl ? titleEl.textContent.trim() : `Alternatif #${index + 1}`;
             const hargaVal = row.querySelector('input[name="harga[]"]').value.trim();
             const jarakVal = row.querySelector('input[name="jarak[]"]').value.trim();
             const kualitasVal = row.querySelector('input[name="kualitas[]"]').value.trim();
             const waktuVal = row.querySelector('input[name="waktu[]"]').value.trim();
-
-            if (!nama) {
-                errors.push(`${label}: Nama studio tidak boleh kosong.`);
-            }
 
             const harga = Number(hargaVal);
             if (hargaVal === "" || Number.isNaN(harga) || harga < 0) {
@@ -93,6 +53,4 @@ document.addEventListener("DOMContentLoaded", () => {
             clientErrorBox.innerHTML = "";
         }
     });
-
-    updateRowLabels();
 });
