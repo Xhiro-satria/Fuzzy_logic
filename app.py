@@ -7,7 +7,12 @@ from fuzzy import rank_studios
 
 app = Flask(__name__)
 
-FIXED_STUDIOS: List[str] = ["Vasco", "Calista", "Kuy", "Kaliki"]
+FIXED_STUDIOS: List[str] = [
+    "Kaliki Studio",
+    "Vasco Studio",
+    "Calista Studio",
+    "Kuy Studio",
+]
 
 
 @app.template_filter("rupiah")
@@ -26,6 +31,13 @@ def format_number(value: float, decimals: int = 4) -> str:
     if "." in formatted:
         formatted = formatted.rstrip("0").rstrip(".")
     return formatted
+
+
+@app.template_filter("plot_x")
+def membership_plot_x(value: float, domain_min: float, domain_max: float) -> float:
+    """Map a criterion value onto the fixed horizontal range of membership charts."""
+    position = (float(value) - domain_min) / (domain_max - domain_min)
+    return round(24 + min(max(position, 0.0), 1.0) * 252, 2)
 
 
 def parse_and_validate_studios(

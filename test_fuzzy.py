@@ -101,10 +101,17 @@ class TestFuzzyTsukamoto(unittest.TestCase):
         self.assertEqual(resp_home.status_code, 200)
         body_home = resp_home.get_data(as_text=True)
         self.assertIn("SPK Photo Studio", body_home)
-        self.assertIn("Alternatif #1 — Vasco", body_home)
-        self.assertIn("Alternatif #2 — Calista", body_home)
-        self.assertIn("Alternatif #3 — Kuy", body_home)
-        self.assertIn("Alternatif #4 — Kaliki", body_home)
+        self.assertIn("ALTERNATIF #1", body_home)
+        self.assertIn("Kaliki Studio", body_home)
+        self.assertIn("ALTERNATIF #2", body_home)
+        self.assertIn("Vasco Studio", body_home)
+        self.assertIn("ALTERNATIF #3", body_home)
+        self.assertIn("Calista Studio", body_home)
+        self.assertIn("ALTERNATIF #4", body_home)
+        self.assertIn("Kuy Studio", body_home)
+        self.assertLess(body_home.index("Kaliki Studio"), body_home.index("Vasco Studio"))
+        self.assertLess(body_home.index("Vasco Studio"), body_home.index("Calista Studio"))
+        self.assertLess(body_home.index("Calista Studio"), body_home.index("Kuy Studio"))
         self.assertNotIn('type="text"', body_home)
         self.assertNotIn("Tambah Alternatif", body_home)
 
@@ -123,14 +130,14 @@ class TestFuzzyTsukamoto(unittest.TestCase):
         self.assertIn("Harga tidak boleh negatif", body_invalid)
         self.assertIn("rentang 1 sampai 5", body_invalid)
 
-        # Input valid sesuai urutan tetap: 1. Vasco, 2. Calista, 3. Kuy, 4. Kaliki
+        # Input valid sesuai urutan tetap: 1. Kaliki, 2. Vasco, 3. Calista, 4. Kuy
         resp_valid = client.post(
             "/hitung",
             data={
-                "harga[]": ["36000", "50000", "45000", "32000"],
-                "jarak[]": ["3", "1", "2", "5"],
-                "kualitas[]": ["5", "5", "3", "1"],
-                "waktu[]": ["12", "16", "30", "24"],
+                "harga[]": ["32000", "36000", "50000", "45000"],
+                "jarak[]": ["5", "3", "1", "2"],
+                "kualitas[]": ["1", "5", "5", "3"],
+                "waktu[]": ["24", "12", "16", "30"],
             },
         )
         self.assertEqual(resp_valid.status_code, 200)
@@ -138,6 +145,10 @@ class TestFuzzyTsukamoto(unittest.TestCase):
         self.assertIn("Vasco", body_valid)
         self.assertIn("56.6667", body_valid)
         self.assertIn("Peringkat 1", body_valid)
+        self.assertIn("Grafik fungsi keanggotaan Harga", body_valid)
+        self.assertIn("operator AND Zadeh", body_valid)
+        self.assertIn("R16", body_valid)
+        self.assertIn("NILAI CRISP", body_valid)
 
 
 if __name__ == "__main__":

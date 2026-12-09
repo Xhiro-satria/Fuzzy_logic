@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     form.addEventListener("submit", (event) => {
-        const rows = studioList.querySelectorAll(".studio-row");
+        const rows = studioList.querySelectorAll(".studio-card");
         const errors = [];
 
         rows.forEach((row, index) => {
