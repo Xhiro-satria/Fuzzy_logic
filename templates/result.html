@@ -85,6 +85,55 @@
         <section class="card">
             <div class="card-header">
                 <div>
+                    <h2>Diagram Batang Nilai Akhir (Skala 0–100)</h2>
+                    <p class="muted">Perbandingan visual skor rekomendasi Fuzzy Tsukamoto setiap studio.</p>
+                </div>
+            </div>
+
+            <div class="bar-chart-wrapper">
+                <div class="bar-chart-grid">
+                    <div class="y-axis">
+                        <span>100</span>
+                        <span>75</span>
+                        <span>50</span>
+                        <span>25</span>
+                        <span>0</span>
+                    </div>
+                    <div class="bars-area">
+                        <div class="grid-lines" aria-hidden="true">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                        <div class="bars-container">
+                            {% for item in results %}
+                            <div class="bar-column">
+                                <div class="bar-track">
+                                    <div
+                                        class="bar-fill {% if item.rank == 1 %}bar-top{% endif %}"
+                                        style="height: {{ item.final_score | round(2) }}%;"
+                                        title="{{ item.nama }}: {{ item.final_score | num(4) }}"
+                                    >
+                                        <span class="bar-value">{{ item.final_score | num(2) }}</span>
+                                    </div>
+                                </div>
+                                <div class="bar-label">
+                                    <strong>{{ item.nama }}</strong>
+                                    <span class="bar-rank">{{ item.status }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <div>
                     <h2>Detail Proses Perhitungan Fuzzy Tsukamoto</h2>
                     <p class="muted">
                         Klik setiap studio untuk memeriksa fuzzifikasi, evaluasi 16 aturan (α-predikat &amp; z),

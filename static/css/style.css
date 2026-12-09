@@ -516,3 +516,115 @@ th {
     color: var(--muted);
     font-size: 0.85rem;
 }
+
+.bar-chart-wrapper {
+    padding: 16px 8px 8px;
+}
+
+.bar-chart-grid {
+    display: flex;
+    align-items: stretch;
+    gap: 14px;
+}
+
+.y-axis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 260px;
+    padding-bottom: 0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-align: right;
+    min-width: 28px;
+}
+
+.bars-area {
+    position: relative;
+    flex: 1;
+}
+
+.grid-lines {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 260px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+.grid-lines span {
+    display: block;
+    width: 100%;
+    border-top: 1px dashed #cbd5e1;
+}
+
+.bars-container {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+    gap: 20px;
+    z-index: 1;
+    padding: 0 12px;
+}
+
+.bar-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.bar-track {
+    width: 100%;
+    max-width: 72px;
+    height: 260px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.bar-fill {
+    width: 100%;
+    min-height: 6px;
+    background: linear-gradient(180deg, #64748b 0%, #475569 100%);
+    border-radius: 8px 8px 0 0;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    transition: height 0.35s ease;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+}
+
+.bar-fill.bar-top {
+    background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+}
+
+.bar-value {
+    position: absolute;
+    top: -24px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+}
+
+.bar-label {
+    margin-top: 12px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.bar-label strong {
+    font-size: 0.92rem;
+    color: var(--text);
+}
+
+.bar-rank {
+    font-size: 0.78rem;
+    color: var(--muted);
+}
