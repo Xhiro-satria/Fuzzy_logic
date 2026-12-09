@@ -256,6 +256,45 @@
                                 {{ membership_chart("Kualitas foto", item.kualitas, "", 1, 5, 2, 4, "1", "2", "4", "5", "Rendah", "Tinggi", item.memberships.kualitas.Rendah, item.memberships.kualitas.Tinggi) }}
                                 {{ membership_chart("Waktu foto", item.waktu, "mnt", 3, 39, 15, 27, "3", "15", "27", "39", "Singkat", "Lama", item.memberships.waktu.Singkat, item.memberships.waktu.Lama) }}
                             </div>
+
+                            <div class="mf-charts-grid">
+                                {% for c in item.charts %}
+                                <div class="mf-chart-card">
+                                    <div class="mf-chart-header">
+                                        <strong>{{ c.title }}</strong>
+                                        <span class="mf-input-badge">x = {{ c.value_text }}</span>
+                                    </div>
+                                    <svg class="mf-svg" viewBox="0 0 320 152" role="img" aria-label="Grafik fungsi keanggotaan {{ c.title }}">
+                                        <line x1="38" y1="18" x2="296" y2="18" class="mf-grid-line" />
+                                        <line x1="38" y1="69" x2="296" y2="69" class="mf-grid-line" />
+                                        <line x1="38" y1="120" x2="296" y2="120" class="mf-axis-line" />
+                                        <line x1="38" y1="18" x2="38" y2="120" class="mf-axis-line" />
+
+                                        <text x="32" y="22" class="mf-axis-text" text-anchor="end">1</text>
+                                        <text x="32" y="73" class="mf-axis-text" text-anchor="end">0.5</text>
+                                        <text x="32" y="124" class="mf-axis-text" text-anchor="end">0</text>
+
+                                        <text x="{{ c.xa }}" y="136" class="mf-axis-text" text-anchor="middle">{{ c.a_text }}</text>
+                                        <text x="{{ c.xb }}" y="136" class="mf-axis-text" text-anchor="middle">{{ c.b_text }}</text>
+
+                                        <polyline points="{{ c.desc_points }}" class="mf-line-desc" />
+                                        <polyline points="{{ c.asc_points }}" class="mf-line-asc" />
+
+                                        <line x1="{{ c.xv }}" y1="18" x2="{{ c.xv }}" y2="120" class="mf-marker-line" />
+                                        <circle cx="{{ c.xv }}" cy="{{ c.y_desc }}" r="4.5" class="mf-dot-desc" />
+                                        <circle cx="{{ c.xv }}" cy="{{ c.y_asc }}" r="4.5" class="mf-dot-asc" />
+                                    </svg>
+                                    <div class="mf-legend">
+                                        <span class="mf-legend-item">
+                                            <i class="dot-desc"></i> {{ c.desc_label }} ({{ c.mu_desc | num(3) }})
+                                        </span>
+                                        <span class="mf-legend-item">
+                                            <i class="dot-asc"></i> {{ c.asc_label }} ({{ c.mu_asc | num(3) }})
+                                        </span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
                         </div>
 
                         <div class="detail-block">

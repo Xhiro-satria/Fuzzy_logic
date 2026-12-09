@@ -107,6 +107,114 @@ def inverse_output_z(output_label: str, alpha: float) -> float:
     raise ValueError(f"Label output fuzzy tidak dikenal: {output_label}")
 
 
+def build_membership_charts(
+    harga: float,
+    jarak: float,
+    kualitas: float,
+    waktu: float,
+    memberships: Dict[str, Dict[str, float]],
+) -> List[Dict[str, object]]:
+    """Menyiapkan koordinat SVG untuk visualisasi fungsi keanggotaan linear."""
+    x_left, x_right = 38.0, 296.0
+    y_top, y_bottom = 18.0, 120.0
+
+    def to_svg_x(val: float, x_min: float, x_max: float) -> float:
+        clamped = max(x_min, min(x_max, val))
+        return round(x_left + ((clamped - x_min) / (x_max - x_min)) * (x_right - x_left), 2)
+
+    def to_svg_y(mu: float) -> float:
+        return round(y_bottom - mu * (y_bottom - y_top), 2)
+
+    specs = [
+        {
+            "title": "Harga (Rp)",
+            "desc_label": "Murah",
+            "asc_label": "Mahal",
+            "a": 35000.0,
+            "b": 45000.0,
+            "a_text": "35.000",
+            "b_text": "45.000",
+            "x_min": 25000.0,
+            "x_max": 55000.0,
+            "value": harga,
+            "value_text": f"{round(harga):,}".replace(",", "."),
+            "mu_desc": memberships["harga"]["Murah"],
+            "mu_asc": memberships["harga"]["Mahal"],
+        },
+        {
+            "title": "Jarak (km)",
+            "desc_label": "Dekat",
+            "asc_label": "Jauh",
+            "a": 2.0,
+            "b": 4.0,
+            "a_text": "2",
+            "b_text": "4",
+            "x_min": 0.0,
+            "x_max": 6.0,
+            "value": jarak,
+            "value_text": f"{jarak:g}",
+            "mu_desc": memberships["jarak"]["Dekat"],
+            "mu_asc": memberships["jarak"]["Jauh"],
+        },
+        {
+            "title": "Kualitas Foto (1–5)",
+            "desc_label": "Rendah",
+            "asc_label": "Tinggi",
+            "a": 2.0,
+            "b": 4.0,
+            "a_text": "2",
+            "b_text": "4",
+            "x_min": 1.0,
+            "x_max": 5.0,
+            "value": kualitas,
+            "value_text": f"{kualitas:g}",
+            "mu_desc": memberships["kualitas"]["Rendah"],
+            "mu_asc": memberships["kualitas"]["Tinggi"],
+        },
+        {
+            "title": "Waktu Foto (menit)",
+            "desc_label": "Singkat",
+            "asc_label": "Lama",
+            "a": 15.0,
+            "b": 27.0,
+            "a_text": "15",
+            "b_text": "27",
+            "x_min": 5.0,
+            "x_max": 37.0,
+            "value": waktu,
+            "value_text": f"{waktu:g}",
+            "mu_desc": memberships["waktu"]["Singkat"],
+            "mu_asc": memberships["waktu"]["Lama"],
+        },
+    ]
+
+    charts = []
+    for s in specs:
+        xa = to_svg_x(s["a"], s["x_min"], s["x_max"])
+        xb = to_svg_x(s["b"], s["x_min"], s["x_max"])
+        xv = to_svg_x(s["value"], s["x_min"], s["x_max"])
+        charts.append(
+            {
+                "title": s["title"],
+                "desc_label": s["desc_label"],
+                "asc_label": s["asc_label"],
+                "a_text": s["a_text"],
+                "b_text": s["b_text"],
+                "xa": xa,
+                "xb": xb,
+                "xv": xv,
+                "value_text": s["value_text"],
+                "mu_desc": s["mu_desc"],
+                "mu_asc": s["mu_asc"],
+                "y_desc": to_svg_y(s["mu_desc"]),
+                "y_asc": to_svg_y(s["mu_asc"]),
+                "desc_points": f"{x_left},{y_top} {xa},{y_top} {xb},{y_bottom} {x_right},{y_bottom}",
+                "asc_points": f"{x_left},{y_bottom} {xa},{y_bottom} {xb},{y_top} {x_right},{y_top}",
+            }
+        )
+    return charts
+
+
 def evaluate_studio(studio: Dict[str, float]) -> Dict[str, object]:
     """Menghitung seluruh tahapan Fuzzy Tsukamoto untuk satu alternatif studio."""
     memberships = fuzzify_alternative(
@@ -160,6 +268,14 @@ def evaluate_studio(studio: Dict[str, float]) -> Dict[str, object]:
 
     final_score = total_alpha_z / total_alpha
 
+    charts = build_membership_charts(
+        harga=float(studio["harga"]),
+        jarak=float(studio["jarak"]),
+        kualitas=float(studio["kualitas"]),
+        waktu=float(studio["waktu"]),
+        memberships=memberships,
+    )
+
     return {
         "nama": studio["nama"],
         "harga": float(studio["harga"]),
@@ -167,6 +283,7 @@ def evaluate_studio(studio: Dict[str, float]) -> Dict[str, object]:
         "kualitas": float(studio["kualitas"]),
         "waktu": float(studio["waktu"]),
         "memberships": memberships,
+        "charts": charts,
         "rules": rule_details,
         "total_alpha": total_alpha,
         "total_alpha_z": total_alpha_z,
